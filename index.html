@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BoonNews - Multiverse Blog</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        /* BASE STYLES */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0d0d0d;
+            color: #ffffff;
+            min-height: 100dvh;
+            overflow-x: hidden;
+        }
+        a {
+            color: inherit;
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+        ul, ol {
+            list-style: none;
+        }
+
+        /* CYBERPUNK / HIGH-CONTRAST PRELOADER GRAPHIC */
+        #sitePreloader {
+            position: fixed;
+            inset: 0;
+            background-color: #0d0d0d;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1.5rem;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+        #sitePreloader.fade-out {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .preloader-spinner {
+            width: 3.5rem;
+            height: 3.5rem;
+            border: 3px solid rgba(255, 42, 95, 0.1);
+            border-top: 3px solid #ff2a5f;
+            border-right: 3px solid #ff2a5f;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        .preloader-text {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: #a1a1aa;
+            font-weight: 600;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; color: #fff; }
+        }
+
+        /* UTILITIES & TOKENS */
+        .text-accent { color: #ff2a5f; }
+        .bg-accent { background-color: #ff2a5f; }
+        
+        .max-w-7xl {
+            max-width: 80rem; /* 1280px */
+            margin: 0 auto;
+            padding-left: 1rem;
+            padding-right: 1rem;
+        }
+
+        /* HEADER SECTION */
+        .site-header {
+            border-bottom: 1px solid #27272a;
+            background-color: #0d0d0d;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        .header-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 5rem;
+        }
+        .header-left, .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+        }
+        .burger-btn {
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 1.25rem;
+            cursor: pointer;
+            padding: 0.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .logo {
+            font-family: Georgia, serif;
+            font-size: 1.35rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+        }
+        .logo span {
+            font-family: 'Inter', sans-serif;
+            font-weight: 300;
+            color: #a1a1aa;
+        }
+        
+        /* HEADER SEARCH BOX */
+        .header-search-box {
+            position: relative;
+            display: none; /* Controlled via media queries for desktop */
+            align-items: center;
+        }
+        .header-search-box input {
+            background-color: #1a1a1a;
+            border: 1px solid #27272a;
+            color: #d4d4d8;
+            padding: 0.5rem 1rem 0.5rem 2.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.875rem;
+            width: 16rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            outline: none;
+        }
+        .header-search-box input:focus {
+            border-color: #ff2a5f;
+        }
+        .header-search-box i {
+            position: absolute;
+            left: 0.85rem;
+            color: #a1a1aa;
+            font-size: 0.875rem;
+            pointer-events: none;
+        }
+
+        /* GLOBAL SUB-HEADER MAIN SEARCH BOX */
+        .global-sub-search-bar {
+            background-color: #0d0d0d;
+            border-bottom: 1px solid #18181b;
+            padding: 1rem 0;
+        }
+        .sub-search-wrapper {
+            position: relative;
+            width: 100%;
+        }
+        .sub-search-wrapper input {
+            width: 100%;
+            background-color: #141414;
+            border: 1px solid #27272a;
+            color: #ffffff;
+            padding: 0.75rem 1rem 0.75rem 2.75rem;
+            border-radius: 0.375rem;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .sub-search-wrapper input:focus {
+            border-color: #ff2a5f;
+            box-shadow: 0 0 0 2px rgba(255, 42, 95, 0.15);
+        }
+        .sub-search-wrapper i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #71717a;
+            font-size: 1rem;
+            pointer-events: none;
+        }
+
+        .main-nav {
+            display: none; 
+            gap: 1.5rem;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+            color: #a1a1aa;
+        }
+        .nav-link.active {
+            color: #fff;
+            border-bottom: 2px solid #ff2a5f;
+            padding-bottom: 0.25rem;
+        }
+        .subscribe-btn {
+            background-color: #ff2a5f;
+            color: #fff;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 0.4rem 0.8rem;
+            border: none;
+            border-radius: 0.25rem;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .lang-selector {
+            font-size: 0.75rem;
+            color: #a1a1aa;
+            cursor: pointer;
+            display: none; 
+            align-items: center;
+            gap: 0.25rem;
+        }
+        .header-icons {
+            display: flex;
+            gap: 0.75rem;
+            color: #a1a1aa;
+        }
+
+        /* SIDEBAR NAVIGATION DRAWER */
+        .sidebar-backdrop {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        .sidebar-backdrop.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .sidebar-drawer {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 300px;
+            height: 100% ;
+            background-color: #0d0d0d;
+            border-right: 1px solid #27272a;
+            z-index: 101;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .sidebar-drawer.active {
+            left: 0;
+        }
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #18181b;
+        }
+        .sidebar-close-btn {
+            background: none;
+            border: none;
+            color: #a1a1aa;
+            font-size: 1.25rem;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .sidebar-close-btn:hover {
+            color: #ff2a5f;
+        }
+        .sidebar-search {
+            position: relative;
+            width: 100%;
+        }
+        .sidebar-search input {
+            width: 100%;
+            background-color: #1a1a1a;
+            border: 1px solid #27272a;
+            color: #fff;
+            padding: 0.65rem 1rem 0.65rem 2.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.875rem;
+            outline: none;
+        }
+        .sidebar-search i {
+            position: absolute;
+            left: 0.85rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #a1a1aa;
+        }
+        .sidebar-nav-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .sidebar-nav-link {
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #a1a1aa;
+            display: block;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid transparent;
+        }
+        .sidebar-nav-link:hover, .sidebar-nav-link.active {
+            color: #ff2a5f;
+        }
+        .sidebar-footer-socials {
+            margin-top: auto;
+            display: flex;
+            gap: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #18181b;
+        }
+        .sidebar-social-icon {
+            width: 2.2rem;
+            height: 2.2rem;
+            border-radius: 0.25rem;
+            border: 1px solid #27272a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #a1a1aa;
+            transition: all 0.2s;
+        }
+        .sidebar-social-icon:hover {
+            color: #fff;
+            background-color: #ff2a5f;
+            border-color: #ff2a5f;
+        }
+
+        /* IMAGE COMPONENT CONTAINER FIXES */
+        .img-cover {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* HERO SECTION */
+        .hero-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+            margin-bottom: 3rem;
+        }
+        .hero-left {
+            position: relative;
+            overflow: hidden;
+            height: 320px;
+            display: flex;
+            align-items: flex-end;
+            padding: 1.25rem;
+            border: 1px solid #18181b;
+            cursor: pointer;
+        }
+        .hero-left-bg {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+        }
+        .hero-left-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+        }
+        .hero-content-box {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            top: 10px;
+            background-color: rgba(0, 0, 0, 0.4);
+            padding: 1rem;
+            border-radius: 0.5rem;
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(39, 39, 42, 0.4);
+        }
+        .meta-text {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+        .meta-text .author-date { color: #a1a1aa; }
+        .hero-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            line-height: 1.3;
+            transition: color 0.3s;
+        }
+        .hero-left:hover .hero-title { color: #ff2a5f; }
+
+        .hero-right {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        .side-post {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            cursor: pointer;
+        }
+        .side-img-frame {
+            height: 11rem;
+            overflow: hidden;
+            border: 1px solid #18181b;
+        }
+        .side-post-tag {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .side-post h2 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+        .wavy-divider {
+            height: 4px;
+            background-image: url('data:image/svg+xml;utf8,<svg viewBox="0 0 20 4" xmlns="http://www.w3.org/2000/svg"><path d="M0 2 Q 5 0, 10 2 T 20 2" fill="none" stroke="%2327272a" stroke-width="1.5"/></svg>');
+            background-repeat: repeat-x;
+        }
+
+        /* SECTION HEADER MODULE */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 1.25rem;
+            border-bottom: 1px solid #27272a;
+            padding-bottom: 0.75rem;
+        }
+        .section-header-left .sub-label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            display: block;
+        }
+        .section-header-left h2 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-top: 0.25rem;
+        }
+        .section-header-right {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .more-link {
+            font-size: 0.65rem;
+            color: #a1a1aa;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        /* SLIDER COMPONENT */
+        .slider-controls {
+            display: flex;
+            gap: 0.35rem;
+        }
+        .slider-btn {
+            width: 1.75rem;
+            height: 1.75rem;
+            border-radius: 0.25rem;
+            border: 1px solid #27272a;
+            background: none;
+            color: #a1a1aa;
+            font-size: 0.65rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .slider-container {
+            display: flex;
+            gap: 1.25rem;
+            overflow-x: auto;
+            scroll-behavior: smooth;
+            scroll-snap-type: x mandatory;
+            padding-bottom: 0.5rem;
+        }
+        .slider-container::-webkit-scrollbar { display: none; }
+        .slider-container {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .slider-card {
+            min-width: calc(85% - 0.5rem); 
+            scroll-snap-align: start;
+            background-color: #121212;
+            overflow: hidden;
+            border: 1px solid #18181b;
+            cursor: pointer;
+        }
+        .card-img-wrapper {
+            height: 9rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .bolt-badge {
+            position: absolute;
+            top: 0.75rem;
+            left: 0.75rem;
+            background-color: #ff2a5f;
+            color: #fff;
+            padding: 0.25rem;
+            border-radius: 0.125rem;
+            font-size: 10px;
+            z-index: 5;
+        }
+        .card-body { padding: 1rem; }
+        .card-meta {
+            display: flex;
+            gap: 0.25rem;
+            font-size: 10px;
+            color: #a1a1aa;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+        .card-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .slider-card:hover .card-title { color: #ff2a5f; }
+        .card-stats {
+            display: flex;
+            gap: 1rem;
+            font-size: 10px;
+            color: #52525b;
+            margin-top: 1rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid rgba(24, 24, 27, 0.5);
+        }
+
+        /* EDITOR CHOICE LISTING */
+        .editor-section { margin-top: 3rem; margin-bottom: 2rem; }
+        .editor-grid {
+            display: grid;
+            grid-template-columns: 1fr; 
+            column-gap: 1.5rem;
+            row-gap: 1.25rem;
+        }
+        .editor-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+        }
+        .editor-item:hover { background-color: #161616; }
+        .num-circle {
+            width: 3.25rem;
+            height: 3.25rem;
+            border-radius: 50%;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #27272a;
+        }
+        .num-circle img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.4;
+        }
+        .num-circle span {
+            position: relative;
+            font-size: 0.75rem;
+            font-weight: 700;
+            font-family: monospace;
+            z-index: 2;
+        }
+        .item-details h4 {
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-top: 0.125rem;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* VIDEO POST SECTION */
+        .video-section { margin-top: 4rem; margin-bottom: 4rem; }
+        .video-grid { display: flex; flex-direction: column; gap: 2rem; }
+        .video-large-featured { flex: 1; cursor: pointer; }
+        .video-player-container {
+            width: 100%;
+            height: 240px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #18181b;
+            overflow: hidden;
+        }
+        .video-player-container .video-bg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .play-btn-circle {
+            position: relative;
+            z-index: 5;
+            width: 4rem;
+            height: 4rem;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.9);
+            color: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            padding-left: 4px;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.6);
+            transition: transform 0.2s;
+        }
+        .video-large-featured:hover .play-btn-circle { transform: scale(1.1); }
+        .video-large-featured h2 { font-size: 1.25rem; font-weight: 700; margin-top: 1rem; line-height: 1.3; }
+        .video-sidebar-list { display: flex; flex-direction: column; gap: 1.25rem; width: 100%; }
+        .video-sidebar-list { margin: 0; padding: 0; }
+        .video-row-item { display: flex; gap: 1rem; align-items: center; cursor: pointer; }
+        .video-mini-thumb {
+            width: 5.5rem; height: 3.5rem; border-radius: 0.35rem; flex-shrink: 0;
+            position: relative; display: flex; align-items: center; justify-content: center; border: 1px solid #18181b; overflow: hidden;
+        }
+        .video-mini-thumb img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .mini-play-btn {
+            position: relative; z-index: 2;
+            font-size: 0.75rem; color: #fff; background: rgba(0,0,0,0.4);
+            width: 1.5rem; height: 1.5rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(4px);
+        }
+        .video-row-item h3 {
+            font-size: 0.85rem; font-weight: 600; line-height: 1.3;
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+        }
+
+        /* DARK SECTION BAND: MORE TO WATCH */
+        .dark-band-section {
+            background-color: #000000;
+            margin-left: -1rem; margin-right: -1rem;
+            padding: 3rem 1rem;
+        }
+
+        /* POPULAR STORIES MODULE */
+        .stories-section {
+            margin-top: 4rem;
+            margin-bottom: 4rem;
+        }
+        .stories-top-split {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            padding: 0;
+        }
+        .story-large-card {
+            cursor: pointer;
+        }
+        .story-banner-frame {
+            width: 100%;
+            height: 220px;
+            border: 1px solid #18181b;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+        .story-large-card h2 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+        .story-large-card:hover h2 {
+            color: #ff2a5f;
+        }
+        .stories-bottom-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.25rem;
+            padding: 0;
+        }
+        .story-mini-card {
+            cursor: pointer;
+        }
+        .story-thumb-frame {
+            width: 100%;
+            height: 110px;
+            border: 1px solid #18181b;
+            margin-bottom: 0.75rem;
+            overflow: hidden;
+        }
+        .story-mini-card h3 {
+            font-size: 0.85rem;
+            font-weight: 600;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .story-mini-card:hover h3 {
+            color: #ff2a5f;
+        }
+
+        /* NEWSLETTER CALL TO ACTION PANEL */
+        .newsletter-panel {
+            background-color: #111111;
+            border: 1px solid #27272a;
+            border-radius: 0.5rem;
+            padding: 2rem 1.5rem;
+            margin-bottom: 4rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        .newsletter-left h4 {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            color: #a1a1aa;
+            margin-bottom: 0.25rem;
+        }
+        .newsletter-left h2 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+        .newsletter-right {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            width: 100%;
+        }
+        .email-field-wrapper {
+            position: relative;
+            width: 100%;
+        }
+        .email-field-wrapper i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #52525b;
+            font-size: 0.875rem;
+        }
+        .newsletter-input {
+            width: 100%;
+            background-color: #070707;
+            border: 1px solid #27272a;
+            color: #fff;
+            padding: 0.85rem 1rem 0.85rem 2.5rem;
+            border-radius: 0.35rem;
+            font-size: 0.875rem;
+            outline: none;
+        }
+        .consent-label {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+            font-size: 0.75rem;
+            color: #a1a1aa;
+            line-height: 1.4;
+            cursor: pointer;
+        }
+        .consent-label input {
+            margin-top: 0.15rem;
+        }
+        .newsletter-submit-btn {
+            background-color: #ff2a5f;
+            color: #fff;
+            border: none;
+            padding: 0.85rem 1.5rem;
+            border-radius: 0.35rem;
+            font-weight: 700;
+            font-size: 0.875rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: opacity 0.2s;
+        }
+        .newsletter-submit-btn:hover { opacity: 0.9; }
+
+        /* MULTI-COLUMN FAT FOOTER UPGRADE */
+        .site-footer {
+            background-color: #000000;
+            border-top: 1px solid #18181b;
+            padding: 4rem 0 2rem 0;
+            color: #a1a1aa;
+        }
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2.5rem;
+            margin-bottom: 3rem;
+        }
+        .footer-brand-column h3 {
+            margin-bottom: 1rem;
+        }
+        .footer-brand-column p {
+            font-size: 0.85rem;
+            line-height: 1.5;
+            color: #71717a;
+            max-width: 280px;
+        }
+        .footer-nav-column h4 {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #ffffff;
+            margin-bottom: 1.25rem;
+            position: relative;
+        }
+        .footer-links-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            font-size: 0.85rem;
+        }
+        .footer-links-list a:hover {
+            color: #ff2a5f;
+        }
+        .footer-socials-list {
+            display: flex;
+            gap: 0.75rem;
+            padding: 0;
+        }
+        .footer-social-btn {
+            width: 2.2rem;
+            height: 2.2rem;
+            border-radius: 0.25rem;
+            background-color: #0d0d0d;
+            border: 1px solid #27272a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #a1a1aa;
+            transition: all 0.2s ease;
+        }
+        .footer-social-btn:hover {
+            color: #ffffff;
+            background-color: #ff2a5f;
+            border-color: #ff2a5f;
+            transform: translateY(-2px);
+        }
+        .footer-bottom {
+            text-align: center;
+            color: #52525b;
+            font-size: 12px;
+            padding-top: 2rem;
+            border-top: 1px solid #18181b;
+        }
+
+        /* RESPONSIVE MEDIA QUERIES (DESKTOP VIEWPORTS) */
+        @media (min-width: 768px) {
+            .max-w-7xl { padding-left: 1.5rem; padding-right: 1.5rem; }
+            .dark-band-section { margin-left: -1.5rem; margin-right: -1.5rem; padding: 4rem 1.5rem; }
+            .logo { font-size: 1.5rem; }
+            
+            /* Toggle visibility of search box vs icons */
+            .header-search-box { display: flex; }
+            .header-icons .search-trigger-fallback { display: none; }
+
+            .main-nav { display: flex; }
+            .subscribe-btn { font-size: 0.75rem; padding: 0.5rem 1rem; }
+            .lang-selector { display: flex; }
+            
+            /* Hero adjustment */
+            .hero-section { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 2.5rem; margin-bottom: 4rem; }
+            .hero-left { grid-column: span 2 / span 2; height: 480px; padding: 2rem; }
+            .hero-title { font-size: 1.875rem; }
+            .hero-content-box { padding: 1.5rem; }
+            .meta-text { font-size: 0.75rem; }
+
+            /* Slider visibility shift */
+            .slider-card { min-width: calc(25% - 0.95rem); }
+            .section-header-left h2 { font-size: 1.5rem; }
+            .section-header-left .sub-label { font-size: 0.75rem; }
+            .more-link { font-size: 0.75rem; }
+
+            /* Editor choice configuration */
+            .editor-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 2rem; row-gap: 1.5rem; }
+
+            /* Video elements split row layout template assignment */
+            .video-grid { flex-direction: row; align-items: flex-start; }
+            .video-large-featured { flex: 2; }
+            .video-player-container { height: 440px; }
+            .video-large-featured h2 { font-size: 1.6rem; }
+            .video-sidebar-list { flex: 1; }
+            
+            /* More to Watch layout config shifts */
+            .dark-band-section .slider-card { min-width: calc(20% - 1rem); }
+
+            /* Popular Stories Grid Splits */
+            .stories-top-split { grid-template-columns: repeat(2, 1fr); gap: 2rem; }
+            .story-banner-frame { height: 340px; }
+            .story-large-card h2 { font-size: 1.5rem; }
+            .stories-bottom-grid { grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
+            .story-thumb-frame { height: 160px; }
+
+            /* Newsletter block row configuration */
+            .newsletter-panel {
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+                padding: 3rem;
+            }
+            .newsletter-left { flex: 1; }
+            .newsletter-left h2 { font-size: 1.75rem; max-width: 500px; }
+            .newsletter-right {
+                flex: 1;
+                flex-direction: row;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+            .newsletter-submit-btn {
+                white-space: nowrap;
+                height: 46px;
+            }
+
+            /* Footer Grid Columns Upgrade */
+            .footer-grid {
+                grid-template-columns: 2fr repeat(3, 1fr) 1.5fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="sitePreloader">
+        <div class="preloader-spinner"></div>
+        <div class="preloader-text">BoonNews...</div>
+    </div>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <aside class="sidebar-drawer" id="sidebarDrawer" aria-label="Sidebar Navigation">
+        <div class="sidebar-header">
+            <a href="#" class="logo">Boon<span>News</span></a>
+            <button class="sidebar-close-btn" id="sidebarClose" aria-label="Close Sidebar"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <div class="sidebar-search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" placeholder="Search here">
+        </div>
+
+        <nav>
+            <ul class="sidebar-nav-list">
+                <li><a href="#" class="sidebar-nav-link active">Home Base</a></li>
+                <li><a href="#" class="sidebar-nav-link">Lifestyle Hub</a></li>
+                <li><a href="#" class="sidebar-nav-link">Travel Matrices</a></li>
+                <li><a href="#" class="sidebar-nav-link">Post Elements</a></li>
+                <li><a href="#" class="sidebar-nav-link">NFT Terminal</a></li>
+            </ul>
+        </nav>
+
+        <ul class="sidebar-footer-socials">
+            <li><a href="#" class="sidebar-social-icon" aria-label="X (Twitter)"><i class="fa-brands fa-x-twitter"></i></a></li>
+            <li><a href="#" class="sidebar-social-icon" aria-label="Discord"><i class="fa-brands fa-discord"></i></a></li>
+            <li><a href="#" class="sidebar-social-icon" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a></li>
+        </ul>
+    </aside>
+
+    <header class="site-header">
+        <div class="header-container max-w-7xl">
+            <div class="header-left">
+                <button class="burger-btn" id="sidebarToggle" aria-label="Open Navigation Sidebar"><i class="fa-solid fa-bars"></i></button>
+                <a href="#" class="logo">Boon<span>News</span></a>
+                
+                <div class="header-search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" placeholder="Search here">
+                </div>
+            </div>
+
+            <div class="header-center">
+                <nav class="main-nav">
+                    <ul style="display: flex; gap: 1.5rem; margin: 0; padding: 0;">
+                        <li><a href="#" class="nav-link active">Home</a></li>
+                        <li><a href="#" class="nav-link">Lifestyle</a></li>
+                        <li><a href="#" class="nav-link">Travel</a></li>
+                        <li><a href="#" class="nav-link">Post Type</a></li>
+                        <li><a href="#" class="nav-link">NFT</a></li>
+                    </ul>
+                </nav>
+            </div>
+
+            <div class="header-right">
+                <div class="lang-selector">
+                    <span>ENG</span> <i class="fa-solid fa-chevron-down" style="font-size: 10px;"></i>
+                </div>
+                <div class="header-icons">
+                    <a href="#" class="search-trigger-fallback" aria-label="Search Trigger"><i class="fa-solid fa-magnifying-glass"></i></a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="global-sub-search-bar">
+        <div class="max-w-7xl">
+            <div class="sub-search-wrapper">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="globalMainSearch" placeholder="Search here">
+            </div>
+        </div>
+    </div>
+
+    <main class="max-w-7xl">
+        
+        <section class="hero-section" id="heroGridContainer" aria-label="Featured Stories Grid"></section>
+
+        <section style="margin-bottom: 3rem;">
+            <div class="section-header">
+                <div class="section-header-left">
+                    <span class="text-accent sub-label">Popular Posts</span>
+                    <h2>Trending News</h2>
+                </div>
+                <div class="section-header-right">
+                    <div class="slider-controls">
+                        <button id="prevBtn1" class="slider-btn" aria-label="Previous Post Track"><i class="fa-solid fa-chevron-left"></i></button>
+                        <button id="nextBtn1" class="slider-btn" aria-label="Next Post Track"><i class="fa-solid fa-chevron-right"></i></button>
+                    </div>
+                    <a href="#" class="more-link">
+                        <span>More Post</span> <i class="fa-solid fa-arrow-right" style="font-size: 10px;"></i>
+                    </a>
+                </div>
+            </div>
+
+            <ul id="popularSliderContainer" class="slider-container"></ul>
+        </section>
+
+        <section class="editor-section">
+            <div class="section-header">
+                <div class="section-header-left">
+                    <span class="text-accent sub-label">Featured</span>
+                    <h2>Editor Choice</h2>
+                </div>
+                <a href="#" class="more-link"><span>More Featured Post</span> <i class="fa-solid fa-arrow-right" style="font-size: 10px;"></i></a>
+            </div>
+
+            <ul class="editor-grid" id="editorGridContainer"></ul>
+        </section>
+
+        <section class="video-section">
+            <div class="section-header">
+                <div class="section-header-left">
+                    <span class="text-accent sub-label">Video</span>
+                    <h2>Recent Video Post</h2>
+                </div>
+                <a href="#" class="more-link"><span>More Video Post</span> <i class="fa-solid fa-arrow-right" style="font-size: 10px;"></i></a>
+            </div>
+
+            <div class="video-grid" id="videoGridContainer"></div>
+        </section>
+
+        <section class="dark-band-section">
+            <div class="max-w-7xl">
+                <div class="section-header" style="border-color: #18181b;">
+                    <div class="section-header-left">
+                        <span class="text-accent sub-label" style="color: #a1a1aa;">Hand-Picked</span>
+                        <h2>More to Watch</h2>
+                    </div>
+                    <div class="section-header-right">
+                        <div class="slider-controls">
+                            <button id="prevBtn2" class="slider-btn" style="border-color: #18181b;" aria-label="Previous Watch Section"><i class="fa-solid fa-chevron-left"></i></button>
+                            <button id="nextBtn2" class="slider-btn" style="border-color: #18181b;" aria-label="Next Watch Section"><i class="fa-solid fa-chevron-right"></i></button>
+                        </div>
+                        <a href="#" class="more-link"><span>Hand-Picked Post</span> <i class="fa-solid fa-arrow-right" style="font-size: 10px;"></i></a>
+                    </div>
+                </div>
+
+                <ul id="recentSliderContainer" class="slider-container"></ul>
+            </div>
+        </section>
+
+        <section class="stories-section">
+            <div class="section-header">
+                <div class="section-header-left">
+                    <span class="text-accent sub-label">Stories</span>
+                    <h2>Popular Stories</h2>
+                </div>
+                <a href="#" class="more-link">
+                    <span>Stories Post</span> <i class="fa-solid fa-arrow-right" style="font-size: 10px;"></i>
+                </a>
+            </div>
+
+            <ul class="stories-top-split" id="storiesTopSplit"></ul>
+
+            <ul class="stories-bottom-grid" id="storiesBottomGrid"></ul>
+        </section>
+
+        <section class="newsletter-panel" aria-label="Newsletter Signup">
+            <div class="newsletter-left">
+                <h4>Newsletter</h4>
+                <h2>Get notified of the best deals on our WordPress Themes</h2>
+            </div>
+            
+            <div class="newsletter-right">
+                <div style="flex: 1; display: flex; flex-direction: column; gap: 0.75rem; width: 100%;">
+                    <div class="email-field-wrapper">
+                        <i class="fa-regular fa-envelope"></i>
+                        <input type="email" placeholder="Email address" class="newsletter-input" aria-label="Email Address Field">
+                    </div>
+                    <label class="consent-label">
+                        <input type="checkbox">
+                        <span>I agree that my submitted data is being collected and stored.</span>
+                    </label>
+                </div>
+                <button class="newsletter-submit-btn">
+                    <span>Subscribe</span> <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="site-footer">
+        <div class="max-w-7xl footer-grid">
+            <div class="footer-brand-column">
+                <h3><a href="#" class="logo">Boon<span>News</span></a></h3>
+                <p>Premium Responsive Content Terminal tracing trends, tech, and creative systems across the multiverse continuum.</p>
+            </div>
+            
+            <div class="footer-nav-column">
+                <h4>Categories</h4>
+                <ul class="footer-links-list">
+                    <li><a href="#">Technology</a></li>
+                    <li><a href="#">Gaming Hub</a></li>
+                    <li><a href="#">Multiverse</a></li>
+                    <li><a href="#">Sports Track</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-nav-column">
+                <h4>Quick Links</h4>
+                <ul class="footer-links-list">
+                    <li><a href="#">About Terminals</a></li>
+                    <li><a href="#">Authors Matrix</a></li>
+                    <li><a href="#">Newsletter Vault</a></li>
+                    <li><a href="#">Contact Desk</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-nav-column">
+                <h4>Legal Matrix</h4>
+                <ul class="footer-links-list">
+                    <li><a href="#">Privacy Protocol</a></li>
+                    <li><a href="#">Terms of Access</a></li>
+                    <li><a href="#">Cookie Matrices</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-nav-column">
+                <h4>Connect Space</h4>
+                <ul class="footer-socials-list">
+                    <li><a href="#" class="footer-social-btn" aria-label="Follow on X"><i class="fa-brands fa-x-twitter"></i></a></li>
+                    <li><a href="#" class="footer-social-btn" aria-label="Join Discord Server"><i class="fa-brands fa-discord"></i></a></li>
+                    <li><a href="#" class="footer-social-btn" aria-label="Follow on Instagram"><i class="fa-brands fa-instagram"></i></a></li>
+                    <li><a href="#" class="footer-social-btn" aria-label="Watch on YouTube"><i class="fa-brands fa-youtube"></i></a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom max-w-7xl">
+            &copy; 2026 BoonNews. Premium Responsive Multiverse Content Portal. Created with semantic integrity.
+        </div>
+    </footer>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.5.2/firebase-app.js";
+        import { 
+            initializeFirestore, 
+            persistentLocalCache, 
+            persistentMultipleTabManager, 
+            collection, 
+            query, 
+            where, 
+            orderBy, 
+            limit, 
+            getDocs 
+        } from "https://www.gstatic.com/firebasejs/10.5.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyB29rQJnjLDlcl2m5rUBp30drxieLYQAxc",
+            authDomain: "growth-refinery.firebaseapp.com",
+            databaseURL: "https://growth-refinery-default-rtdb.firebaseio.com",
+            projectId: "growth-refinery",
+            storageBucket: "growth-refinery.firebasestorage.app",
+            messagingSenderId: "57791606499",
+            appId: "1:57791606499:web:ea8fd295189bab610d9fd6"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        
+        // 1. ENABLE FIRESTORE OFFLINE PERSISTENCE CACHE
+        const db = initializeFirestore(app, {
+            localCache: persistentLocalCache({
+                tabManager: persistentMultipleTabManager()
+            })
+        });
+
+        const getPostUrl = (id) => `post.html?id=${id}`;
+
+        // 2. POPULATE HERO MODULE ARRAY LAYOUTS
+        async function loadHeroGrid() {
+            const heroContainer = document.getElementById('heroGridContainer');
+            if (!heroContainer) return;
+            
+            try {
+                const q = query(
+                    collection(db, "newsPosts"), 
+                    where("isFeatured", "==", true),
+                    limit(10)
+                );
+                const querySnapshot = await getDocs(q);
+                let articles = [];
+                
+                querySnapshot.forEach((doc) => {
+                    articles.push({ id: doc.id, ...doc.data() });
+                });
+
+                if (articles.length === 0) {
+                    heroContainer.innerHTML = `<p style="padding: 2rem; color: #71717a; text-align: center;">No featured articles discovered inside the base timeline.</p>`;
+                    return;
+                }
+
+                articles.sort((a, b) => new Date(b.createdAt || b.timestamp || 0) - new Date(a.createdAt || a.timestamp || 0));
+                articles = articles.slice(0, 3);
+
+                let htmlStructure = `
+                    <div class="hero-left" onclick="window.location.href='${getPostUrl(articles[0].id)}'">
+                        <img src="${articles[0].imageUrl || 'https://via.placeholder.com/900x600'}" class="hero-left-bg img-cover">
+                        <div class="hero-left-overlay"></div>
+                        <div class="hero-content-box">
+                            <div class="meta-text">
+                                <span class="text-accent">${articles[0].category || 'Featured'}</span>
+                                <span class="author-date">•</span>
+                                <span class="author-date">${articles[0].minutesRead || '3'} Min Read</span>
+                            </div>
+                            <h1 class="hero-title">${articles[0].title}</h1>
+                        </div>
+                    </div>
+                `;
+
+                if (articles.length > 1) {
+                    htmlStructure += `<div class="hero-right"><ul style="display: flex; flex-direction: column; gap: 1.5rem; height: 100%; justify-content: space-between; list-style: none; margin: 0; padding: 0;">`;
+                    
+                    const sideCount = articles.length;
+                    for (let i = 1; i < sideCount; i++) {
+                        htmlStructure += `
+                            <li class="side-post" onclick="window.location.href='${getPostUrl(articles[i].id)}'">
+                                <div class="side-img-frame"><img src="${articles[i].imageUrl || 'https://via.placeholder.com/600x400'}" class="img-cover" loading="lazy"></div>
+                                <div>
+                                    <span class="text-accent side-post-tag">${articles[i].category || 'Trending'}</span>
+                                    <h2>${articles[i].title}</h2>
+                                </div>
+                            </li>
+                        `;
+                        if (i === 1 && sideCount === 3) {
+                            htmlStructure += `<li class="wavy-divider"></li>`;
+                        }
+                    }
+                    htmlStructure += `</ul></div>`;
+                }
+                
+                heroContainer.innerHTML = htmlStructure;
+            } catch (err) { 
+                console.error("Error loading Hero grid matrix: ", err); 
+                heroContainer.innerHTML = `<p style="padding: 2rem; color: #ef4444; text-align: center;">Failed to render featured interface section.</p>`;
+            }
+        }
+
+        // 3. POPULATE POPULAR POSTS
+        async function loadPopularSlider() {
+            const container = document.getElementById('popularSliderContainer');
+            if (!container) return;
+            const q = query(collection(db, "newsPosts"), orderBy("views", "desc"), limit(4));
+            try {
+                const snap = await getDocs(q);
+                let htmlAccumulator = "";
+                snap.forEach(doc => {
+                    const data = doc.data();
+                    htmlAccumulator += `
+                        <li class="slider-card" onclick="window.location.href='${getPostUrl(doc.id)}'">
+                            <div class="card-img-wrapper">
+                                <span class="bolt-badge"><i class="fa-solid fa-bolt"></i></span>
+                                <img src="${data.imageUrl}" class="img-cover" loading="lazy">
+                            </div>
+                            <div class="card-body">
+                                <div class="card-meta"><span class="text-accent">${data.category}</span><span>•</span><span>${data.minutesRead} Min Read</span></div>
+                                <h3 class="card-title">${data.title}</h3>
+                                <div class="card-stats"><span><i class="fa-solid fa-chart-simple"></i> ${data.views || 0} views</span></div>
+                            </div>
+                        </li>
+                    `;
+                });
+                container.innerHTML = htmlAccumulator;
+            } catch(e) { console.error("Popular feed error:", e); }
+        }
+
+        // 4. POPULATE RECENT POSTS
+        async function loadRecentSlider() {
+            const container = document.getElementById('recentSliderContainer');
+            if (!container) return;
+            const q = query(collection(db, "newsPosts"), orderBy("createdAt", "desc"), limit(5));
+            try {
+                const snap = await getDocs(q);
+                let htmlAccumulator = "";
+                snap.forEach(doc => {
+                    const data = doc.data();
+                    htmlAccumulator += `
+                        <li class="slider-card" onclick="window.location.href='${getPostUrl(doc.id)}'">
+                            <div class="card-img-wrapper">
+                                <img src="${data.imageUrl}" class="img-cover" loading="lazy">
+                            </div>
+                            <div class="card-body">
+                                <div class="card-meta"><span class="text-accent">${data.category}</span><span>•</span><span>${data.minutesRead} Min Read</span></div>
+                                <h3 class="card-title">${data.title}</h3>
+                            </div>
+                        </li>
+                    `;
+                });
+                container.innerHTML = htmlAccumulator;
+            } catch(e) { console.error("Recent feed error:", e); }
+        }
+
+        // 5. POPULATE EDITOR CHOICE
+        async function loadEditorChoice() {
+            const container = document.getElementById('editorGridContainer');
+            if (!container) return;
+            const q = query(collection(db, "newsPosts"), where("postType", "==", "editor-choice"), limit(3));
+            try {
+                const snap = await getDocs(q);
+                let htmlAccumulator = "";
+                let idx = 1;
+                snap.forEach(doc => {
+                    const data = doc.data();
+                    htmlAccumulator += `
+                        <li class="editor-item" onclick="window.location.href='${getPostUrl(doc.id)}'">
+                            <div class="num-circle"><img src="${data.imageUrl}" loading="lazy"><span>0${idx}</span></div>
+                            <div class="item-details">
+                                <div class="card-meta"><span class="text-accent">${data.category}</span><span>•</span><span>${data.minutesRead} Min Read</span></div>
+                                <h4>${data.title}</h4>
+                            </div>
+                        </li>
+                    `;
+                    idx++;
+                });
+                container.innerHTML = htmlAccumulator;
+            } catch(e) { console.error("Editor choice feed error:", e); }
+        }
+
+        // 6. POPULATE RECENT VIDEO POST ASYMMETRIC SYSTEM
+        async function loadVideoSection() {
+            const container = document.getElementById('videoGridContainer');
+            if (!container) return;
+            const q = query(collection(db, "newsPosts"), where("postType", "==", "video"), limit(3));
+            try {
+                const snap = await getDocs(q);
+                const videos = [];
+                snap.forEach(doc => videos.push({ id: doc.id, ...doc.data() }));
+
+                if(videos.length === 0) return;
+
+                let html = `
+                    <div class="video-large-featured" onclick="window.location.href='${getPostUrl(videos[0].id)}'">
+                        <div class="video-player-container">
+                            <img src="${videos[0].imageUrl}" class="video-bg" loading="lazy">
+                            <div class="play-btn-circle"><i class="fa-solid fa-play"></i></div>
+                        </div>
+                        <div class="meta-text" style="margin-top: 1.25rem;">
+                            <span class="text-accent">${videos[0].category}</span><span class="author-date">•</span><span class="author-date">Video Media</span>
+                        </div>
+                        <h2>${videos[0].title}</h2>
+                    </div>
+                `;
+
+                if(videos.length > 1) {
+                    html += `<ul class="video-sidebar-list" style="list-style: none;">`;
+                    for(let i = 1; i < videos.length; i++) {
+                        html += `
+                            <li class="video-row-item" onclick="window.location.href='${getPostUrl(videos[i].id)}'">
+                                <div class="video-mini-thumb"><img src="${videos[i].imageUrl}" loading="lazy"><div class="mini-play-btn"><i class="fa-solid fa-play"></i></div></div>
+                                <div>
+                                    <div class="card-meta"><span class="text-accent">${videos[i].category}</span></div>
+                                    <h3>${videos[i].title}</h3>
+                                </div>
+                            </li>
+                        `;
+                        if(i === 1 && videos.length === 3) html += `<li class="wavy-divider"></li>`;
+                    }
+                    html += `</ul>`;
+                }
+                container.innerHTML = html;
+            } catch(e) { console.error("Video feed error:", e); }
+        }
+
+        // 7. POPULATE STORIES POST LAYOUT
+        async function loadStoriesSection() {
+            const topSplit = document.getElementById('storiesTopSplit');
+            const bottomGrid = document.getElementById('storiesBottomGrid');
+            if (!topSplit || !bottomGrid) return;
+            
+            const q = query(collection(db, "newsPosts"), where("postType", "==", "standard"), limit(6));
+
+            try {
+                const snap = await getDocs(q);
+                let topAccumulator = "";
+                let bottomAccumulator = "";
+                let idx = 0;
+                
+                snap.forEach(doc => {
+                    const data = doc.data();
+                    if(idx < 2) {
+                        topAccumulator += `
+                            <li class="story-large-card" onclick="window.location.href='${getPostUrl(doc.id)}'">
+                                <div class="story-banner-frame"><img src="${data.imageUrl}" class="img-cover" loading="lazy"></div>
+                                <div class="meta-text"><span class="text-accent">${data.category}</span><span class="author-date">•</span><span class="author-date">${data.minutesRead} Min Read</span></div>
+                                <h2>${data.title}</h2>
+                            </li>
+                        `;
+                    } else {
+                        bottomAccumulator += `
+                            <li class="story-mini-card" onclick="window.location.href='${getPostUrl(doc.id)}'">
+                                <div class="story-thumb-frame"><img src="${data.imageUrl}" class="img-cover" loading="lazy"></div>
+                                <div class="card-meta"><span class="text-accent">${data.category}</span><span>•</span><span>${data.minutesRead} Min Read</span></div>
+                                <h3>${data.title}</h3>
+                            </li>
+                        `;
+                    }
+                    idx++;
+                });
+                
+                topSplit.innerHTML = topAccumulator;
+                bottomGrid.innerHTML = bottomAccumulator;
+            } catch(e) { console.error("Stories feed error:", e); }
+        }
+
+        // 8. MULTI-INPUT SEARCH EVENT ROUTER BINDINGS
+        const bindSearchEvent = (inputField) => {
+            inputField?.addEventListener('keypress', (event) => {
+                if (event.key === 'Enter' && event.target.value.trim() !== '') {
+                    window.location.href = `search.html?query=${encodeURIComponent(event.target.value.trim())}`;
+                }
+            });
+        };
+
+        // INTEGRATED ALL-PROMISE ASYNC LIFECYCLE CONTROLLER
+        window.addEventListener('DOMContentLoaded', () => {
+            // Bind all search inputs across structural layout levels
+            bindSearchEvent(document.getElementById('globalMainSearch'));
+            bindSearchEvent(document.querySelector('.header-search-box input'));
+            bindSearchEvent(document.querySelector('.sidebar-search input'));
+
+            // Execute all asynchronous queries in parallel configuration 
+            Promise.allSettled([
+                loadHeroGrid(),
+                loadPopularSlider(),
+                loadRecentSlider(),
+                loadEditorChoice(),
+                loadVideoSection(),
+                loadStoriesSection()
+            ]).then(() => {
+                // Drop preloader mask gracefully once layout is populated
+                const preloader = document.getElementById('sitePreloader');
+                if (preloader) {
+                    preloader.classList.add('fade-out');
+                }
+            });
+        });
+    </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const sidebarClose = document.getElementById('sidebarClose');
+            const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+            const sidebarDrawer = document.getElementById('sidebarDrawer');
+
+            const openSidebar = () => { sidebarDrawer.classList.add('active'); sidebarBackdrop.classList.add('active'); document.body.style.overflow = 'hidden'; };
+            const closeSidebar = () => { sidebarDrawer.classList.remove('active'); sidebarBackdrop.classList.remove('active'); document.body.style.overflow = ''; };
+
+            if(sidebarToggle) sidebarToggle.addEventListener('click', openSidebar);
+            if(sidebarClose) sidebarClose.addEventListener('click', closeSidebar);
+            if(sidebarBackdrop) sidebarBackdrop.addEventListener('click', closeSidebar);
+
+            const setupSlider = (containerId, prevId, nextId) => {
+                const container = document.getElementById(containerId);
+                const prevBtn = document.getElementById(prevId);
+                const nextBtn = document.getElementById(nextId);
+                if (!container || !prevBtn || !nextBtn) return;
+                const getScrollAmount = () => { const firstCard = container.firstElementChild; return firstCard ? firstCard.offsetWidth + 20 : 280; };
+                nextBtn.addEventListener('click', () => { container.scrollBy({ left: getScrollAmount(), behavior: 'smooth' }); });
+                prevBtn.addEventListener('click', () => { container.scrollBy({ left: -getScrollAmount(), behavior: 'smooth' }); });
+            };
+
+            setupSlider('popularSliderContainer', 'prevBtn1', 'nextBtn1');
+            setupSlider('recentSliderContainer', 'prevBtn2', 'nextBtn2');
+        });
+    </script>
+</body>
+</html>
